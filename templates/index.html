@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediksi Risiko Obesitas - K-Means</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5568d3;
+            --secondary: #764ba2;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --light-bg: #f8fafc;
+            --dark-text: #1f2937;
+            --border-color: #e5e7eb;
+        }
+
+        /* Animated Background */
+        body {
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #4facfe);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating particles background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255,255,255,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255,255,255,0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header Styling - More Modern */
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+            animation: slideDown 0.8s ease;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            letter-spacing: -2px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            animation: bounce 2s ease infinite;
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Card Styling - Modern & Premium */
+        .card {
+            border: none;
+            border-radius: 28px;
+            box-shadow: 0 28px 80px rgba(11, 57, 122, 0.14);
+            animation: slideUp 0.8s ease;
+            backdrop-filter: blur(28px);
+            background: rgba(255, 255, 255, 0.92);
+            overflow: hidden;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.54);
+        }
+
+        .card:hover {
+            box-shadow: 0 35px 70px rgba(11, 57, 122, 0.18);
+            transform: translateY(-8px);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            color: white;
+            border-radius: 25px 25px 0 0 !important;
+            padding: 35px;
+            font-weight: 700;
+            font-size: 1.35rem;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(30px, 30px) rotate(180deg); }
+        }
+
+        .card-header i {
+            margin-right: 15px;
+            animation: iconPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .card-body {
+            padding: 45px 45px 40px;
+        }
+
+        /* Form Section Styling */
+        .form-section {
+            margin-bottom: 35px;
+            padding: 32px 28px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(102, 126, 234, 0.16);
+            box-shadow: 0 20px 48px rgba(102, 126, 234, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: var(--dark-text);
+            margin-top: 0;
+            margin-bottom: 22px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -10px;
+            width: 140px;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 99px;
+        }
+
+        .section-title i {
+            font-size: 1.6rem;
+            color: #4f46e5;
+        }
+
+        .section-note {
+            display: inline-block;
+            color: #475569;
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-left: auto;
+            white-space: nowrap;
+            opacity: 0.95;
+        }
+
+        @keyframes expandWidth {
+            to { width: 100%; }
+        }
+
+        .section-title i {
+            font-size: 1.6rem;
+            animation: iconSpin 4s linear infinite;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        @keyframes iconSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            background: #fff;
+            padding: 18px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(102, 126, 234, 0.14);
+            box-shadow: 0 12px 28px rgba(102, 126, 234, 0.06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-group:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 35px rgba(102, 126, 234, 0.08);
+        }
+
+        label {
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 10px;
+            display: block;
+            transition: all 0.3s ease;
+            font-size: 1.08rem;
+        }
+
+        .form-group:hover label {
+            color: #667eea;
+            text-shadow: 0 2px 4px rgba(102, 126, 234, 0.2);
+        }
+
+        label small {
+            display: block;
+            color: #666;
+            margin: 8px 0 0 0 !important;
+            font-weight: 500;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 16px 18px;
+            min-height: 56px;
+            transition: all 0.3s ease;
+            font-size: 1.05rem;
+            background: white;
+            font-weight: 500;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .form-control::placeholder {
+            color: #b3b8c2;
+            font-weight: 500;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            outline: none;
+            background: linear-gradient(135deg, #f8fbff 0%, white 100%);
+            transform: translateY(-2px);
+        }
+
+        .form-control:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-control:valid {
+            border-color: var(--success);
+        }
+
+        /* Button Styling - Premium */
+        .btn-predict {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border: none;
+            color: white;
+            font-weight: 800;
+            padding: 16px 35px;
+            border-radius: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            min-width: 240px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(79, 70, 229, 0.28);
+            letter-spacing: 0.5px;
+        }
+
+        .btn-predict::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -95%;
+            width: 145%;
+            height: 100%;
+            background: rgba(255,255,255,0.2);
+            transform: skewX(-20deg);
+            transition: left 0.55s ease;
+        }
+
+        .btn-predict:hover::before {
+            left: 100%;
+        }
+
+        .btn-predict:hover {
+            background: linear-gradient(135deg, #5c4de0 0%, #8b5cf6 100%);
+            transform: translateY(-4px);
+            box-shadow: 0 24px 52px rgba(79, 70, 229, 0.32);
+        }
+
+        .btn-predict:active {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 30px rgba(79, 70, 229, 0.22);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 14px 35px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            font-size: 1.05rem;
+        }
+
+        .btn-reset:hover {
+            background: linear-gradient(135deg, #7f8c8d, #6c757d);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .btn-results {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 14px 35px;
+            border-radius: 18px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 12px 30px rgba(16, 185, 129, 0.3);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none !important;
+            font-size: 1.05rem;
+            min-width: 240px;
+        }
+
+        .btn-results:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(16, 185, 129, 0.4);
+            color: white;
+        }
+
+        /* Button Container */
+        .button-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+            margin-top: 30px;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .button-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Result Card Styling */
+        .result-card {
+            margin-top: 50px;
+            animation: slideUp 0.8s ease;
+            background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(240, 244, 255, 0.94) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.14);
+            overflow: hidden;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .risk-badge {
+            font-size: 2rem;
+            padding: 25px 40px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 20px 0;
+            font-weight: 900;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            animation: scaleIn 0.6s ease;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        @keyframes scaleIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .risk-badge.success {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #065f46;
+            border: 3px solid #10b981;
+            box-shadow: 0 15px 40px rgba(16, 185, 129, 0.4);
+        }
+
+        .risk-badge.warning {
+            background: linear-gradient(135deg, #fef3c7, #fcd34d);
+            color: #92400e;
+            border: 3px solid #f59e0b;
+            box-shadow: 0 15px 40px rgba(245, 158, 11, 0.4);
+        }
+
+        .risk-badge.danger {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            color: #991b1b;
+            border: 3px solid #ef4444;
+            box-shadow: 0 15px 40px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Stats Grid */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e9ecff 100%);
+            padding: 30px;
+            border-radius: 18px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.1);
+            border: 2px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .stat-box:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #667eea;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            color: var(--dark-text);
+            font-weight: 900;
+            margin-top: 12px;
+        }
+
+        /* Recommendations */
+        .recommendations {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+            padding: 30px;
+            border-radius: 22px;
+            margin-top: 30px;
+            border-left: 6px solid #667eea;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.08);
+        }
+
+        .recommendations h5 {
+            color: var(--dark-text);
+            font-weight: 800;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .recommendations ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .recommendations li {
+            padding: 14px 0;
+            padding-left: 35px;
+            position: relative;
+            color: #555;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            margin-left: 5px;
+            font-weight: 500;
+        }
+
+        .recommendations li:hover {
+            background: rgba(102, 126, 234, 0.08);
+            border-left: 3px solid #667eea;
+            padding-left: 40px;
+            transform: translateX(5px);
+        }
+
+        .recommendations li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+            font-size: 1.3rem;
+            animation: checkmark 0.6s ease;
+        }
+
+        @keyframes checkmark {
+            0% { opacity: 0; transform: scale(0) rotate(-45deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        /* Grid Layout */
+        .row-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .row-form {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            .button-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 50px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .loading p {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            color: var(--dark-text);
+            font-weight: 600;
+        }
+
+        .spinner-border {
+            color: #667eea;
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(102, 126, 234, 0.2);
+            border-top: 4px solid #667eea;
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Alerts */
+        .error-alert {
+            margin-top: 30px;
+            animation: slideUp 0.3s ease;
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.2);
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            color: #991b1b;
+            border-left: 5px solid #ef4444;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #e7f3ff, #d4e9ff);
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            color: #004085;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+            font-size: 1.05rem;
+        }
+
+        .info-box i {
+            margin-right: 12px;
+            color: #667eea;
+        }
+
+        /* Footer */
+        .footer-text {
+            text-align: center;
+            color: white;
+            margin-top: 60px;
+            margin-bottom: 20px;
+            opacity: 0.9;
+            animation: slideUp 1s ease 0.5s backwards;
+        }
+
+        .footer-text small {
+            display: block;
+            line-height: 1.8;
+            font-weight: 500;
+        }
+
+        /* Responsive Typography */
+        @media (max-width: 576px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            .header p {
+                font-size: 1rem;
+            }
+            .section-title {
+                font-size: 1.2rem;
+            }
+            .btn-predict {
+                font-size: 1rem;
+                padding: 14px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-heartbeat"></i> Prediksi Risiko Obesitas</h1>
+            <p>Pengelompokan Risiko Obesitas Berdasarkan Gaya Hidup Menggunakan K-Means</p>
+        </div>
+
+        <!-- Main Form Card -->
+        <div class="card card-main">
+            <div class="card-header">
+                <i class="fas fa-clipboard-list"></i> Form Data Diri & Gaya Hidup
+            </div>
+            <div class="card-body p-4">
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Silakan isi semua data di bawah untuk mendapatkan prediksi risiko obesitas Anda.</strong>
+                </div>
+
+                <form id="predictionForm">
+                    <!-- Data Demografis -->
+                    <div class="form-section">
+                        <div class="section-title">📋 Data Demografis <span>Informasi dasar untuk prediksi</span></div>
+                        <div class="row-form">
+                            <div class="form-group">
+                                <label for="Name">👤 Nama Lengkap <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Masukkan nama lengkap Anda</small>
+                                <input type="text" class="form-control" id="Name" name="Name" placeholder="Contoh: John Doe" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="Gender">👤 Jenis Kelamin <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Pilih jenis kelamin Anda</small>
+                                <select class="form-select" id="Gender" name="Gender" required>
+                                    <option value="">-- Pilih Jenis Kelamin --</option>
+                                    <option value="Male">👨 Laki-laki</option>
+                                    <option value="Female">👩 Perempuan</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="Age">🎂 Usia <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Berapa usia Anda saat ini? (satuan: tahun)</small>
+                                <input type="number" class="form-control" id="Age" name="Age" min="1" max="120" placeholder="Contoh: 25" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="Height">📏 Tinggi Badan <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Berapa tinggi badan Anda? (satuan: centimeter)</small>
+                                <input type="number" class="form-control" id="Height" name="Height" min="50" max="250" step="0.1" placeholder="Contoh: 175" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="Weight">⚖️ Berat Badan <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Berapa berat badan Anda saat ini? (satuan: kilogram)</small>
+                                <input type="number" class="form-control" id="Weight" name="Weight" min="10" max="300" step="0.1" placeholder="Contoh: 75.5" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Faktor Genetik & Kebiasaan Makan -->
+                    <div class="form-section">
+                        <div class="section-title">🍽️ Faktor Genetik & Kebiasaan Makan <span>Riwayat dan pola makan</span></div>
+                        <div class="row-form">
+                            <div class="form-group">
+                                <label for="family_history">👨‍👩‍👧 Riwayat Keluarga <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Apakah ada anggota keluarga (orang tua, kakak, adik) yang pernah mengalami kelebihan berat badan atau obesitas?</small>
+                                <select class="form-select" id="family_history" name="family_history" required>
+                                    <option value="">-- Pilih Jawaban --</option>
+                                    <option value="yes">✓ Ya, ada</option>
+                                    <option value="no">✗ Tidak ada</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="FAVC">🍔 Makanan Berkalori Tinggi <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Seberapa sering Anda mengonsumsi makanan berkalori tinggi? (seperti: fast food, gorengan, makanan manis)</small>
+                                <select class="form-select" id="FAVC" name="FAVC" required>
+                                    <option value="">-- Pilih Frekuensi --</option>
+                                    <option value="yes">Sering (3+ kali per minggu)</option>
+                                    <option value="no">Jarang/Tidak pernah (&lt;3 kali per minggu)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="FCVC">🥬 Konsumsi Sayuran <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Rata-rata berapa kali per hari Anda mengkonsumsi sayuran? (0.0 = tidak pernah, 3.0 = setiap kali makan)</small>
+                                <input type="number" class="form-control" id="FCVC" name="FCVC" min="0" max="3" step="0.1" placeholder="Contoh: 2.5 (2-3 kali sehari)" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="NCP">🍽️ Makan Utama per Hari <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Berapa kali Anda makan makanan utama dalam satu hari? (sarapan, makan siang, makan malam, etc)</small>
+                                <input type="number" class="form-control" id="NCP" name="NCP" min="1" max="5" step="0.1" placeholder="Contoh: 3 (normal)" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="CAEC">🍪 Snack Antar Jam <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Seberapa sering Anda mengonsumsi makanan ringan/snack di luar jam makan utama?</small>
+                                <select class="form-select" id="CAEC" name="CAEC" required>
+                                    <option value="">-- Pilih Frekuensi --</option>
+                                    <option value="no">✗ Tidak pernah</option>
+                                    <option value="Sometimes">📍 Kadang-kadang (1-2 kali per minggu)</option>
+                                    <option value="Frequently">📍 Sering (3-5 kali per minggu)</option>
+                                    <option value="Always">📍 Selalu (hampir setiap hari)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="SCC">🔢 Hitung Kalori <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Apakah Anda terbiasa menghitung atau memantau asupan kalori sehari-hari?</small>
+                                <select class="form-select" id="SCC" name="SCC" required>
+                                    <option value="">-- Pilih Jawaban --</option>
+                                    <option value="yes">✓ Ya, saya memantau</option>
+                                    <option value="no">✗ Tidak, saya tidak memantau</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kebiasaan Gaya Hidup -->
+                    <div class="form-section">
+                        <div class="section-title">🏃 Kebiasaan Gaya Hidup <span>Aktivitas harian dan kebiasaan</span></div>
+                        <div class="row-form">
+                            <div class="form-group">
+                                <label for="FAF">🏋️ Aktivitas Fisik <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Berapa jam per minggu Anda berolahraga atau melakukan aktivitas fisik? (contoh: gym, lari, sepak bola)</small>
+                                <input type="number" class="form-control" id="FAF" name="FAF" min="0" max="20" step="0.5" placeholder="Contoh: 3.5 (3-4 jam per minggu)" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="TUE">📱 Penggunaan Teknologi <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Rata-rata berapa jam per hari Anda menggunakan perangkat teknologi? (HP, laptop, TV, dll)</small>
+                                <input type="number" class="form-control" id="TUE" name="TUE" min="0" max="24" step="0.5" placeholder="Contoh: 4 (4 jam sehari)" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="CH2O">💧 Konsumsi Air Putih <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Rata-rata berapa liter air putih yang Anda minum setiap hari? (rekomendasi: 2-3 liter)</small>
+                                <input type="number" class="form-control" id="CH2O" name="CH2O" min="0" max="10" step="0.5" placeholder="Contoh: 2.5 (2-3 gelas)" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="SMOKE">🚬 Merokok <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Apakah Anda seorang perokok? (merokok secara rutin)</small>
+                                <select class="form-select" id="SMOKE" name="SMOKE" required>
+                                    <option value="">-- Pilih Jawaban --</option>
+                                    <option value="yes">✓ Ya, saya perokok aktif</option>
+                                    <option value="no">✗ Tidak, saya tidak merokok</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="CALC">🍺 Konsumsi Alkohol <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Seberapa sering Anda mengonsumsi minuman beralkohol?</small>
+                                <select class="form-select" id="CALC" name="CALC" required>
+                                    <option value="">-- Pilih Frekuensi --</option>
+                                    <option value="no">✗ Tidak pernah</option>
+                                    <option value="Sometimes">📍 Kadang-kadang (1-2 kali per bulan)</option>
+                                    <option value="Frequently">📍 Sering (1-2 kali per minggu)</option>
+                                    <option value="Always">📍 Selalu/Rutin (hampir setiap hari)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="MTRANS">🚗 Transportasi <span style="color: red;">*</span></label>
+                                <small style="display: block; color: #666; margin-bottom: 5px;">Mode transportasi apa yang paling sering Anda gunakan untuk berpergian?</small>
+                                <select class="form-select" id="MTRANS" name="MTRANS" required>
+                                    <option value="">-- Pilih Mode Transportasi --</option>
+                                    <option value="Walking">👣 Berjalan Kaki (paling aktif)</option>
+                                    <option value="Bike">🚲 Sepeda (aktif)</option>
+                                    <option value="Motorbike">🏍️ Motor (moderate)</option>
+                                    <option value="Public_Transportation">🚌 Transportasi Umum (bis/kereta)</option>
+                                    <option value="Automobile">🚗 Mobil Pribadi (kurang aktif)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="form-section">
+                        <div class="button-container">
+                            <button type="submit" class="btn-predict">
+                                <i class="fas fa-stethoscope"></i> Prediksi Risiko Saya
+                            </button>
+                            <button type="reset" class="btn-reset">
+                                <i class="fas fa-redo"></i> Reset Form
+                            </button>
+                            <a href="/results" class="btn-results" style="text-decoration: none;">
+                                <i class="fas fa-chart-bar"></i> Lihat Hasil Analisis
+                            </a>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Loading Spinner -->
+                <div class="loading" id="loadingSpinner">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Menghitung prediksi...</p>
+                </div>
+
+                <!-- Error Message -->
+                <div id="errorMessage" class="alert alert-danger alert-dismissible fade hide error-alert" role="alert">
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <strong>Terjadi Kesalahan!</strong> <span id="errorText"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Card -->
+        <div class="card result-card" id="resultCard" style="display: none;">
+            <div class="card-header">
+                <i class="fas fa-chart-pie"></i> Hasil Prediksi
+            </div>
+            <div class="card-body p-4">
+                <div style="text-align: center;">
+                    <p style="color: #7f8c8d; font-size: 0.9rem;">STATUS RISIKO ANDA</p>
+                    <div id="riskBadge" class="risk-badge"></div>
+                    <p id="riskDescription" style="color: #555; margin-top: 10px; font-size: 1.1rem;"></p>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-label">Kelompok</div>
+                        <div class="stat-value" id="clusterResult">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Jarak ke Pusat Cluster</div>
+                        <div class="stat-value" id="distanceResult">-</div>
+                    </div>
+                </div>
+
+                <div class="recommendations" id="recommendationsBox">
+                    <h5><i class="fas fa-lightbulb"></i> Rekomendasi untuk Anda</h5>
+                    <ul id="recommendationsList">
+                    </ul>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn-reset" onclick="location.reload()" style="font-size: 1rem; padding: 12px 40px;">
+                        <i class="fas fa-arrow-left"></i> Kembali ke Form
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; color: white; margin-top: 40px; margin-bottom: 20px; opacity: 0.8;">
+            <p><small><i class="fas fa-info-circle"></i> Aplikasi ini menggunakan algoritma K-Means untuk memprediksi risiko obesitas berdasarkan gaya hidup Anda.</small></p>
+            <p><small>Untuk hasil medis yang akurat, konsultasikan dengan dokter profesional.</small></p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // ====================================================================
+        // UTILITY FUNCTIONS
+        // ====================================================================
+        
+        // Show loading spinner
+        function showLoading(show = true) {
+            const loader = document.getElementById('loadingSpinner');
+            loader.style.display = show ? 'block' : 'none';
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorBox = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            errorText.textContent = message;
+            errorBox.classList.remove('hide');
+            errorBox.style.display = 'block';
+        }
+
+        // Hide error message
+        function hideError() {
+            const errorBox = document.getElementById('errorMessage');
+            errorBox.classList.add('hide');
+            errorBox.style.display = 'none';
+        }
+
+        // Display result with animation
+        function displayResult(result) {
+            if (!result.success) {
+                showError(result.error || 'Terjadi kesalahan saat memproses prediksi.');
+                return;
+            }
+
+            const riskLevel = result.risk_level;
+            const badgeElement = document.getElementById('riskBadge');
+            
+            // Animate badge
+            badgeElement.textContent = riskLevel;
+            badgeElement.className = `risk-badge ${result.color}`;
+            
+            document.getElementById('riskDescription').textContent = result.description;
+            document.getElementById('clusterResult').textContent = `Cluster ${result.cluster}`;
+            document.getElementById('distanceResult').textContent = result.distance.toFixed(2);
+
+            // Display recommendations with staggered animation
+            const recommendationsList = document.getElementById('recommendationsList');
+            recommendationsList.innerHTML = '';
+            
+            result.recommendations.forEach((rec, index) => {
+                const li = document.createElement('li');
+                li.textContent = rec;
+                li.style.animationDelay = `${index * 0.1}s`;
+                li.style.animation = 'slideUp 0.5s ease backwards';
+                recommendationsList.appendChild(li);
+            });
+
+            // Show result card
+            document.getElementById('resultCard').style.display = 'block';
+            document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Validate form
+        function validateForm() {
+            const form = document.getElementById('predictionForm');
+            const inputs = form.querySelectorAll('input, select');
+            let isValid = true;
+            
+            inputs.forEach(input => {
+                if (!input.value) {
+                    input.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    input.classList.remove('is-invalid');
+                }
+            });
+
+            if (!isValid) {
+                showError('Silakan isi semua field yang diperlukan!');
+            }
+
+            return isValid;
+        }
+
+        // ====================================================================
+        // FORM SUBMISSION
+        // ====================================================================
+
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Validate form
+            if (!validateForm()) {
+                return;
+            }
+
+            // Show loading
+            showLoading(true);
+            hideError();
+            document.getElementById('resultCard').style.display = 'none';
+
+            // Collect form data
+            const formData = new FormData(document.getElementById('predictionForm'));
+            const data = Object.fromEntries(formData);
+
+            // Convert to appropriate types
+            try {
+                data.Age = parseFloat(data.Age);
+                data.Height = parseFloat(data.Height); // Input dalam cm
+                data.Weight = parseFloat(data.Weight);
+                data.FCVC = parseFloat(data.FCVC);
+                data.NCP = parseFloat(data.NCP);
+                data.FAF = parseFloat(data.FAF);
+                data.TUE = parseFloat(data.TUE);
+                data.CH2O = parseFloat(data.CH2O);
+
+                // Validate numeric ranges
+                if (data.Age < 1 || data.Age > 120) throw new Error('❌ Usia harus antara 1-120 tahun');
+                if (data.Height < 50 || data.Height > 250) throw new Error('❌ Tinggi badan tidak valid (50-250 cm)');
+                if (data.Weight < 10 || data.Weight > 300) throw new Error('❌ Berat badan tidak valid (10-300 kg)');
+                if (data.CH2O < 0 || data.CH2O > 10) throw new Error('❌ Konsumsi air harus 0-10 liter/hari');
+                if (data.FAF < 0 || data.FAF > 20) throw new Error('❌ Aktivitas fisik harus 0-20 jam/minggu');
+                if (data.TUE < 0 || data.TUE > 24) throw new Error('❌ Penggunaan teknologi harus 0-24 jam/hari');
+
+            } catch (error) {
+                showLoading(false);
+                showError(error.message);
+                return;
+            }
+
+            try {
+                // Send prediction request
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                showLoading(false);
+
+                if (response.ok && result.success) {
+                    displayResult(result);
+                } else {
+                    showError(result.error || '❌ Terjadi kesalahan saat memproses prediksi.');
+                }
+
+            } catch (error) {
+                showLoading(false);
+                showError('❌ Gagal terhubung ke server. Pastikan aplikasi sedang berjalan di http://localhost:5001');
+                console.error('Error:', error);
+            }
+        });
+
+        // ====================================================================
+        // FORM ENHANCEMENTS
+        // ====================================================================
+
+        // Real-time form validation
+        document.querySelectorAll('.form-control, .form-select').forEach(element => {
+            element.addEventListener('change', function() {
+                if (this.value) {
+                    this.classList.remove('is-invalid');
+                }
+            });
+
+            element.addEventListener('input', function() {
+                // Add valid class when filled
+                if (this.value && this.classList.contains('is-invalid')) {
+                    this.classList.remove('is-invalid');
+                }
+            });
+        });
+
+        // Reset form functionality
+        document.querySelectorAll('input[type="reset"]').forEach(button => {
+            button.addEventListener('click', function() {
+                setTimeout(() => {
+                    document.querySelectorAll('.form-control, .form-select').forEach(input => {
+                        input.classList.remove('is-invalid');
+                    });
+                    hideError();
+                    document.getElementById('resultCard').style.display = 'none';
+                }, 50);
+            });
+        });
+
+        // ====================================================================
+        // INTERACTIVE FEATURES
+        // ====================================================================
+
+        // Add visual feedback to section titles
+        document.querySelectorAll('.section-title').forEach(title => {
+            title.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateX(10px)';
+                this.style.transition = 'transform 0.3s ease';
+            });
+            title.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateX(0)';
+            });
+        });
+
+        // Calculate and display BMI dynamically
+        const heightInput = document.getElementById('Height');
+        const weightInput = document.getElementById('Weight');
+
+        function updateBMI() {
+            const height = parseFloat(heightInput.value);
+            const weight = parseFloat(weightInput.value);
+
+            if (height && weight) {
+                const bmi = (weight / (height * height)).toFixed(1);
+                console.log(`BMI: ${bmi}`);
+            }
+        }
+
+        if (heightInput && weightInput) {
+            heightInput.addEventListener('input', updateBMI);
+            weightInput.addEventListener('input', updateBMI);
+        }
+
+        // ====================================================================
+        // PAGE LOAD ANIMATIONS
+        // ====================================================================
+
+        // Animate form fields on page load
+        window.addEventListener('load', function() {
+            const formGroups = document.querySelectorAll('.form-group');
+            formGroups.forEach((group, index) => {
+                group.style.animation = `slideUp 0.5s ease ${index * 0.05}s backwards`;
+            });
+        });
+
+        // ====================================================================
+        // ACCESSIBILITY IMPROVEMENTS
+        // ====================================================================
+
+        // Add keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            // Submit with Ctrl+Enter
+            if (e.ctrlKey && e.key === 'Enter') {
+                document.getElementById('predictionForm').dispatchEvent(new Event('submit'));
+            }
+            // Reset with Escape (when not in input)
+            if (e.key === 'Escape' && document.activeElement.tagName !== 'INPUT' && 
+                document.activeElement.tagName !== 'SELECT') {
+                const resetBtn = document.querySelector('input[type="reset"]');
+                if (resetBtn) resetBtn.click();
+            }
+        });
+
+        // ====================================================================
+        // TOOLTIP AND HELP TEXT
+        // ====================================================================
+
+        // Initialize tooltips if needed
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function(tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        // ====================================================================
+        // PERFORMANCE MONITORING
+        // ====================================================================
+
+        // Log page performance
+        window.addEventListener('load', function() {
+            if (window.performance && window.performance.timing) {
+                const perfData = window.performance.timing;
+                const pageLoadTime = perfData.loadEventEnd - perfData.navigationStart;
+                console.log(`Page load time: ${pageLoadTime}ms`);
+            }
+        });
+
+        console.log('✓ Web Flask Application initialized successfully!');
+    </script>
+</body>
+</html>

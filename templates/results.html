@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Analisis - Obesity Risk Prediction</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 30px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255,255,255,0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 3.2rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            letter-spacing: -1px;
+            animation: bounce 2s ease infinite;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            animation: scaleIn 0.5s ease-out;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 70px rgba(0,0,0,0.2);
+        }
+
+        .stat-number {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+        }
+
+        .risk-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .risk-item {
+            background: white;
+            border-radius: 18px;
+            padding: 20px;
+            text-align: center;
+            border-left: 6px solid #667eea;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .risk-item.low {
+            border-left-color: #10b981;
+        }
+
+        .risk-item.medium {
+            border-left-color: #f59e0b;
+        }
+
+        .risk-item.high {
+            border-left-color: #ef4444;
+        }
+
+        .risk-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .risk-count {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .risk-name {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .results-section {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            margin-bottom: 40px;
+            animation: slideUp 0.6s ease-out;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            letter-spacing: 0.5px;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+        }
+
+        .results-table thead {
+            background: linear-gradient(135deg, #f8f9fa, #f0f4ff);
+            border-bottom: 3px solid #667eea;
+        }
+
+        .results-table th {
+            padding: 18px 15px;
+            text-align: left;
+            font-weight: 700;
+            color: #667eea;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1.2px;
+        }
+
+        .results-table td {
+            padding: 14px 15px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 1rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .results-table tbody tr {
+            transition: all 0.3s;
+        }
+
+        .results-table tbody tr:hover {
+            background-color: #f8f9fa;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .risk-badge.low {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+
+        .risk-badge.medium {
+            background: linear-gradient(135deg, #fef3c7, #fcd34d);
+            color: #92400e;
+            border: 2px solid #f59e0b;
+        }
+
+        .risk-badge.high {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            color: #991b1b;
+            border: 2px solid #ef4444;
+        }
+
+        .timestamp {
+            font-size: 0.9rem;
+            color: #999;
+            font-weight: 500;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .btn-custom {
+            padding: 14px 28px;
+            border-radius: 15px;
+            border: none;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.05rem;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary-custom:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary-custom {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-secondary-custom:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(16, 185, 129, 0.4);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.4;
+            color: #667eea;
+        }
+
+        .empty-state p {
+            font-size: 1.15rem;
+            margin: 10px 0;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            margin: 30px 0;
+            background: linear-gradient(135deg, #f8f9fa, #f0f4ff);
+            padding: 30px;
+            border-radius: 18px;
+            border: 2px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .progress-bar-custom {
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.05rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .progress-bar-custom:hover {
+            transform: scaleX(1.02);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+
+        .progress-low {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+
+        .progress-medium {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+        }
+
+        .progress-high {
+            background: linear-gradient(90deg, #ef4444, #dc2626);
+        }
+
+        .pagination {
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .results-table {
+                font-size: 0.9rem;
+            }
+
+            .results-table th,
+            .results-table td {
+                padding: 12px 8px;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+            }
+
+            .btn-custom {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+        }
+
+        .spinner {
+            border: 5px solid rgba(102, 126, 234, 0.2);
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-chart-pie"></i> Hasil Analisis Prediksi</h1>
+            <p>Dashboard Analisis Risiko Obesitas Berdasarkan Gaya Hidup</p>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="nav-buttons">
+            <a href="/" class="btn-custom btn-primary-custom">
+                <i class="fas fa-plus-circle"></i> Prediksi Baru
+            </a>
+            <a href="#" onclick="refreshData()" class="btn-custom btn-secondary-custom">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </a>
+            <a href="#" onclick="exportCSV()" class="btn-custom btn-secondary-custom">
+                <i class="fas fa-download"></i> Export CSV
+            </a>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="stat-label">Total Prediksi</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="lastUpdate">--:--</div>
+                <div class="stat-label">Pembaruan Terakhir</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="successRate">0%</div>
+                <div class="stat-label">Tingkat Kesuksesan</div>
+            </div>
+        </div>
+
+        <!-- Model Analysis Section -->
+        <div class="results-section" id="modelAnalysisSection">
+            <h2 class="section-title"><i class="fas fa-brain"></i> Analisis Model K-Means</h2>
+            <div id="modelAnalysisContainer"></div>
+        </div>
+
+        <!-- Risk Distribution -->
+        <div class="results-section">
+            <h2 class="section-title"><i class="fas fa-bars"></i> Distribusi Risiko</h2>
+            <div class="risk-stats">
+                <div class="risk-item low">
+                    <div class="risk-count" id="countLow">0</div>
+                    <div class="risk-name">🟢 Risiko Rendah</div>
+                </div>
+                <div class="risk-item medium">
+                    <div class="risk-count" id="countMedium">0</div>
+                    <div class="risk-name">🟡 Risiko Sedang</div>
+                </div>
+                <div class="risk-item high">
+                    <div class="risk-count" id="countHigh">0</div>
+                    <div class="risk-name">🔴 Risiko Tinggi</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div id="riskChart"></div>
+            </div>
+        </div>
+
+        <!-- Results Table -->
+        <div class="results-section">
+            <h2 class="section-title"><i class="fas fa-table"></i> Daftar Hasil Prediksi (100 Terakhir)</h2>
+            <div id="resultsContainer"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ====================================================================
+        // ANALYSIS INSIGHTS FUNCTION
+        // ====================================================================
+        function addAnalysisInsights(lowCount, mediumCount, highCount, total) {
+            if (total === 0) return;
+            
+            const lowPercent = ((lowCount / total) * 100).toFixed(1);
+            const mediumPercent = ((mediumCount / total) * 100).toFixed(1);
+            const highPercent = ((highCount / total) * 100).toFixed(1);
+            
+            let insight = '📊 <strong>Ringkasan Analisis:</strong> ';
+            
+            // Determine primary risk category
+            if (highPercent > 30) {
+                insight += `⚠️ <strong>Perhatian!</strong> ${highPercent}% responden berada dalam kategori Risiko Tinggi. Rekomendasi: Konsultasi dengan profesional kesehatan diperlukan.`;
+            } else if (mediumPercent > 40) {
+                insight += `📍 <strong>Moderat.</strong> ${mediumPercent}% responden berada dalam kategori Risiko Sedang. Rekomendasi: Tingkatkan aktivitas fisik dan perhatikan pola makan.`;
+            } else if (lowPercent > 50) {
+                insight += `✅ <strong>Baik!</strong> ${lowPercent}% responden berada dalam kategori Risiko Rendah. Rekomendasi: Pertahankan gaya hidup sehat saat ini.`;
+            } else {
+                insight += `📊 <strong>Variatif.</strong> Data menunjukkan distribusi risiko yang beragam di seluruh kategori.`;
+            }
+            
+            // Add insight element if not exists
+            let insightBox = document.getElementById('insightBox');
+            if (!insightBox) {
+                const distributionSection = document.querySelector('.results-section');
+                insightBox = document.createElement('div');
+                insightBox.id = 'insightBox';
+                insightBox.style.cssText = 'background: linear-gradient(135deg, #e7f3ff, #d4e9ff); border-left: 5px solid #667eea; padding: 15px; margin-top: 20px; border-radius: 8px; color: #004085; font-size: 0.95rem;';
+                distributionSection.appendChild(insightBox);
+            }
+            insightBox.innerHTML = insight;
+        }
+        
+        // ====================================================================
+        // LOAD ANALYSIS DATA
+        // ====================================================================
+        async function loadAnalysis() {
+            try {
+                const response = await fetch('/api/analysis');
+                const data = await response.json();
+
+                // Update statistics
+                document.getElementById('totalCount').textContent = data.prediction_analysis.total;
+                document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('id-ID');
+                
+                // Update risk distribution dengan info lebih detail
+                const counts = data.prediction_analysis.by_risk;
+                const lowCount = counts['Low Risk'] || 0;
+                const mediumCount = counts['Medium Risk'] || 0;
+                const highCount = counts['High Risk'] || 0;
+                
+                document.getElementById('countLow').textContent = lowCount;
+                document.getElementById('countMedium').textContent = mediumCount;
+                document.getElementById('countHigh').textContent = highCount;
+
+                // Calculate success rate based on total predictions
+                let successRate = data.prediction_analysis.total > 0 ? 100 : 0;
+                document.getElementById('successRate').textContent = successRate + '%';
+                
+                // Add insights below stats
+                addAnalysisInsights(lowCount, mediumCount, highCount, data.prediction_analysis.total);
+
+                // Update model analysis
+                if (data.model_analysis && Object.keys(data.model_analysis).length > 0) {
+                    displayModelAnalysis(data.model_analysis);
+                }
+
+                // Update charts
+                updateCharts(counts, data.prediction_analysis.total);
+
+                // Load detailed results
+                await loadResults(data.prediction_analysis.results);
+
+            } catch (error) {
+                console.error('Error loading analysis:', error);
+                showError('Gagal memuat data analisis');
+            }
+        }
+
+        // Display Model Analysis
+        function displayModelAnalysis(modelAnalysis) {
+            const container = document.getElementById('modelAnalysisContainer');
+            
+            if (!modelAnalysis || Object.keys(modelAnalysis).length === 0) {
+                container.innerHTML = '<p style="color: #999;">Data analisis model belum tersedia</p>';
+                return;
+            }
+
+            const silhouette = (modelAnalysis.silhouette || 0).toFixed(4);
+            const daviesBouldin = (modelAnalysis.davies_bouldin || 0).toFixed(4);
+            const calinskiHarabasz = (modelAnalysis.calinski_harabasz || 0).toFixed(2);
+            const qualityScore = (modelAnalysis.quality_score || 0).toFixed(2);
+            const qualityStatus = modelAnalysis.quality_status || 'Tidak tersedia';
+            const inertia = (modelAnalysis.inertia || 0).toFixed(2);
+            const nSamples = modelAnalysis.n_samples || 0;
+            const nFeatures = modelAnalysis.n_features || 0;
+
+            let html = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px;">
+                    <div style="background: linear-gradient(135deg, #e0f2fe, #bae6fd); padding: 20px; border-radius: 12px; border-left: 4px solid #0284c7;">
+                        <div style="font-size: 0.9rem; color: #0c4a6e; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Silhouette Score</div>
+                        <div style="font-size: 2rem; font-weight: 900; color: #0284c7;">${silhouette}</div>
+                        <div style="font-size: 0.85rem; color: #0c4a6e; margin-top: 8px;">
+                            <i class="fas fa-info-circle"></i> Range: -1 hingga 1 (lebih tinggi lebih baik)
+                        </div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #fef3c7, #fde047); padding: 20px; border-radius: 12px; border-left: 4px solid #ca8a04;">
+                        <div style="font-size: 0.9rem; color: #78350f; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Davies-Bouldin Index</div>
+                        <div style="font-size: 2rem; font-weight: 900; color: #ca8a04;">${daviesBouldin}</div>
+                        <div style="font-size: 0.85rem; color: #78350f; margin-top: 8px;">
+                            <i class="fas fa-info-circle"></i> (lebih rendah lebih baik)
+                        </div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #dcfce7, #bbf7d0); padding: 20px; border-radius: 12px; border-left: 4px solid #16a34a;">
+                        <div style="font-size: 0.9rem; color: #166534; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Calinski-Harabasz</div>
+                        <div style="font-size: 2rem; font-weight: 900; color: #16a34a;">${calinskiHarabasz}</div>
+                        <div style="font-size: 0.85rem; color: #166534; margin-top: 8px;">
+                            <i class="fas fa-info-circle"></i> Index (lebih tinggi lebih baik)
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: linear-gradient(135deg, #f3e8ff, #e9d5ff); padding: 25px; border-radius: 12px; border-left: 4px solid #7c3aed; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div>
+                            <div style="font-size: 0.9rem; color: #6b21a8; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Quality Score</div>
+                            <div style="font-size: 2.5rem; font-weight: 900; color: #7c3aed; margin-bottom: 8px;">${qualityScore}%</div>
+                        </div>
+                        <div style="text-align: right; font-size: 2.5rem;">
+                            ${qualityScore >= 85 ? '⭐⭐⭐⭐⭐' : qualityScore >= 70 ? '⭐⭐⭐⭐' : qualityScore >= 60 ? '⭐⭐⭐' : '⭐⭐'}
+                        </div>
+                    </div>
+                    <div style="padding: 15px; background: rgba(255,255,255,0.7); border-radius: 8px; color: #6b21a8; font-weight: 600;">
+                        <strong>📊 Status Kualitas Model:</strong> ${qualityStatus}
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; padding: 20px; background: #f8fafc; border-radius: 12px; border: 2px solid #e2e8f0;">
+                    <div>
+                        <div style="font-size: 0.85rem; color: #64748b; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Jumlah Cluster</div>
+                        <div style="font-size: 1.8rem; font-weight: 900; color: #1e293b;">3</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: #64748b; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Jumlah Sampel</div>
+                        <div style="font-size: 1.8rem; font-weight: 900; color: #1e293b;">${nSamples.toLocaleString()}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: #64748b; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Jumlah Fitur</div>
+                        <div style="font-size: 1.8rem; font-weight: 900; color: #1e293b;">${nFeatures}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: #64748b; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Inertia (WCSS)</div>
+                        <div style="font-size: 1.8rem; font-weight: 900; color: #1e293b;">${inertia}</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; padding: 15px; background: #e0e7ff; border-radius: 8px; border-left: 4px solid #667eea; color: #312e81;">
+                    <strong>📚 Penjelasan Metrik:</strong>
+                    <ul style="margin-top: 10px; margin-bottom: 0; padding-left: 20px; font-size: 0.9rem;">
+                        <li><strong>Silhouette Score:</strong> Mengukur kepadatan dan pemisahan cluster (-1 hingga 1)</li>
+                        <li><strong>Davies-Bouldin Index:</strong> Rasio rata-rata jarak dalam cluster terhadap antar cluster</li>
+                        <li><strong>Calinski-Harabasz:</strong> Perbandingan dispersi between-cluster dan within-cluster</li>
+                        <li><strong>Inertia (WCSS):</strong> Jumlah kuadrat jarak dari setiap titik ke centroid cluster</li>
+                    </ul>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // Load detailed results
+        async function loadResults(results) {
+            const container = document.getElementById('resultsContainer');
+
+            if (!results || results.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p><strong>Belum ada hasil prediksi</strong></p>
+                        <p style="font-size: 0.9rem;">Mulai dengan membuat prediksi baru di halaman form</p>
+                        <a href="/" style="margin-top: 15px; display: inline-block; padding: 10px 20px; background: #667eea; color: white; border-radius: 8px; text-decoration: none;">
+                            ➕ Buat Prediksi Baru
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="table-responsive">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>⏰ Waktu</th>
+                                <th>👤 Jenis Kelamin</th>
+                                <th>🎂 Usia</th>
+                                <th>⚖️ Berat (kg)</th>
+                                <th>📏 Tinggi (cm)</th>
+                                <th>🏋️ Aktivitas (jam)</th>
+                                <th>💧 Air Putih (L)</th>
+                                <th>📊 Cluster</th>
+                                <th>⚠️ Risiko</th>
+                                <th>📐 Jarak</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            results.forEach(result => {
+                const input = result.input;
+                const output = result.output;
+                const timestamp = new Date(result.timestamp).toLocaleString('id-ID');
+                const riskClass = output.risk_level.toLowerCase().replace(/\s+/g, '-');
+                const gender = input.Gender === 'Male' ? '👨 Laki' : '👩 Perem';
+                
+                html += `
+                    <tr>
+                        <td class="timestamp">${timestamp}</td>
+                        <td>${gender}</td>
+                        <td>${parseInt(input.Age)}</td>
+                        <td>${input.Weight.toFixed(1)}</td>
+                        <td>${input.Height.toFixed(0)}</td>
+                        <td>${input.FAF.toFixed(1)}</td>
+                        <td>${input.CH2O.toFixed(1)}</td>
+                        <td><strong>C${output.cluster}</strong></td>
+                        <td><span class="risk-badge ${riskClass}">${output.risk_level}</span></td>
+                        <td>${output.distance.toFixed(3)}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px; color: #666; font-size: 0.9rem;">
+                    <i class="fas fa-info-circle"></i> 
+                    <strong>Keterangan:</strong> Tabel menampilkan ${results.length} prediksi terakhir. 
+                    Cluster (C0, C1, C2) mewakili kategori risiko yang berbeda. 
+                    Jarak menunjukkan seberapa jauh data dari pusat cluster.
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // Update charts dengan visualisasi yang lebih baik
+        function updateCharts(counts, total) {
+            const lowCount = counts['Low Risk'] || 0;
+            const mediumCount = counts['Medium Risk'] || 0;
+            const highCount = counts['High Risk'] || 0;
+
+            const lowPercent = total > 0 ? (lowCount / total * 100).toFixed(1) : 0;
+            const mediumPercent = total > 0 ? (mediumCount / total * 100).toFixed(1) : 0;
+            const highPercent = total > 0 ? (highCount / total * 100).toFixed(1) : 0;
+
+            let chartHtml = `
+                <div style="margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span><strong>🟢 Risiko Rendah</strong></span>
+                        <span style="color: #28a745; font-weight: bold;">${lowCount} orang (${lowPercent}%)</span>
+                    </div>
+                    <div style="background: #e8f5e9; border-radius: 8px; height: 30px; position: relative; overflow: hidden; border: 2px solid #28a745;">
+                        <div class="progress-bar-custom progress-low" style="width: ${Math.max(lowPercent, 5)}%; border-radius: 6px; min-width: auto; height: 26px; line-height: 26px; font-size: 0.85rem;">
+                            ${lowPercent}%
+                        </div>
+                    </div>
+                    <small style="color: #666;">Status: Gaya hidup sehat ✓</small>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span><strong>🟡 Risiko Sedang</strong></span>
+                        <span style="color: #ffc107; font-weight: bold;">${mediumCount} orang (${mediumPercent}%)</span>
+                    </div>
+                    <div style="background: #fff8e1; border-radius: 8px; height: 30px; position: relative; overflow: hidden; border: 2px solid #ffc107;">
+                        <div class="progress-bar-custom progress-medium" style="width: ${Math.max(mediumPercent, 5)}%; border-radius: 6px; min-width: auto; height: 26px; line-height: 26px; font-size: 0.85rem;">
+                            ${mediumPercent}%
+                        </div>
+                    </div>
+                    <small style="color: #666;">Status: Perlu peningkatan gaya hidup ⚠️</small>
+                </div>
+                
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span><strong>🔴 Risiko Tinggi</strong></span>
+                        <span style="color: #dc3545; font-weight: bold;">${highCount} orang (${highPercent}%)</span>
+                    </div>
+                    <div style="background: #ffebee; border-radius: 8px; height: 30px; position: relative; overflow: hidden; border: 2px solid #dc3545;">
+                        <div class="progress-bar-custom progress-high" style="width: ${Math.max(highPercent, 5)}%; border-radius: 6px; min-width: auto; height: 26px; line-height: 26px; font-size: 0.85rem;">
+                            ${highPercent}%
+                        </div>
+                    </div>
+                    <small style="color: #666;">Status: Konsultasi dokter diperlukan 🚨</small>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #f0f4ff; border-radius: 8px; border-left: 4px solid #667eea;">
+                    <strong style="color: #667eea;">📈 Interpretasi:</strong>
+                    <ul style="margin-top: 8px; margin-bottom: 0; padding-left: 20px; font-size: 0.9rem;">
+                        <li><strong>Rendah:</strong> Pertahankan gaya hidup sehat saat ini</li>
+                        <li><strong>Sedang:</strong> Tingkatkan aktivitas fisik & jaga pola makan</li>
+                        <li><strong>Tinggi:</strong> Konsultasi dengan profesional kesehatan</li>
+                    </ul>
+                </div>
+            `;
+
+            document.getElementById('riskChart').innerHTML = chartHtml;
+        }
+
+        // Refresh data
+        function refreshData() {
+            loadAnalysis();
+        }
+
+        // Export to CSV dengan data lebih lengkap
+        function exportCSV() {
+            fetch('/api/results-json')
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.success || data.data.length === 0) {
+                        alert('❌ Tidak ada data untuk diexport');
+                        return;
+                    }
+
+                    let csv = 'Timestamp,Jenis Kelamin,Usia,Berat (kg),Tinggi (cm),FAF (jam),CH2O (L),Cluster,Risiko,Jarak\n';
+                    
+                    data.data.forEach(result => {
+                        const input = result.input;
+                        const output = result.output;
+                        const timestamp = new Date(result.timestamp).toLocaleString('id-ID');
+                        
+                        csv += `"${timestamp}","${input.Gender}",${input.Age},${input.Weight},${input.Height},${input.FAF},${input.CH2O},${output.cluster},"${output.risk_level}",${output.distance.toFixed(3)}\n`;
+                    });
+
+                    // Download CSV file
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const link = document.createElement('a');
+                    const url = URL.createObjectURL(blob);
+                    link.setAttribute('href', url);
+                    link.setAttribute('download', `obesity_results_${new Date().toISOString().slice(0,10)}.csv`);
+                    link.style.visibility = 'hidden';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    alert('✅ Data berhasil diexport!');
+                })
+                .catch(error => {
+                    console.error('Error exporting:', error);
+                    alert('❌ Gagal mengexport data. Silakan coba lagi.');
+                });
+        }
+
+        // Error handler
+        function showError(message) {
+            alert(message);
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', loadAnalysis);
+
+        // Auto-refresh every 5 seconds
+        setInterval(loadAnalysis, 5000);
+    </script>
+</body>
+</html>

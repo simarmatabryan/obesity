@@ -1,0 +1,411 @@
+[
+  {
+    "timestamp": "2026-06-15T13:02:32.177346",
+    "input": {
+      "Name": "grace",
+      "Gender": "Female",
+      "Age": 22.0,
+      "Height": 164.0,
+      "Weight": 54.5,
+      "family_history": "no",
+      "FAVC": "yes",
+      "FCVC": 1.0,
+      "NCP": 2.0,
+      "CAEC": "Sometimes",
+      "SMOKE": "no",
+      "CH2O": 2.0,
+      "SCC": "no",
+      "FAF": 0.0,
+      "TUE": 12.0,
+      "CALC": "no",
+      "MTRANS": "Automobile"
+    },
+    "output": {
+      "success": true,
+      "cluster": 1,
+      "risk_level": "High Risk",
+      "distance": 1739.7308288955328,
+      "description": "Risiko Obesitas Tinggi",
+      "color": "danger",
+      "recommendations": [
+        "Segera konsultasi dengan dokter atau ahli gizi",
+        "Mulai program diet terstruktur",
+        "Tingkatkan aktivitas fisik secara bertahap",
+        "Kurangi konsumsi makanan berlemak dan gula",
+        "Monitor berat badan dan kesehatan secara berkala"
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-06-15T13:05:20.249663",
+    "input": {
+      "Name": "bry",
+      "Gender": "Male",
+      "Age": 21.0,
+      "Height": 180.0,
+      "Weight": 85.0,
+      "family_history": "no",
+      "FAVC": "yes",
+      "FCVC": 1.0,
+      "NCP": 3.0,
+      "CAEC": "Frequently",
+      "SMOKE": "no",
+      "CH2O": 1.0,
+      "SCC": "no",
+      "FAF": 1.0,
+      "TUE": 10.0,
+      "CALC": "Sometimes",
+      "MTRANS": "Motorbike"
+    },
+    "output": {
+      "success": true,
+      "cluster": 1,
+      "risk_level": "High Risk",
+      "distance": 1911.2125943744595,
+      "description": "Risiko Obesitas Tinggi",
+      "color": "danger",
+      "recommendations": [
+        "Segera konsultasi dengan dokter atau ahli gizi",
+        "Mulai program diet terstruktur",
+        "Tingkatkan aktivitas fisik secara bertahap",
+        "Kurangi konsumsi makanan berlemak dan gula",
+        "Monitor berat badan dan kesehatan secara berkala"
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-06-15T13:07:38.512280",
+    "input": {
+      "Name": "ketlin",
+      "Gender": "Female",
+      "Age": 21.0,
+      "Height": 156.0,
+      "Weight": 87.0,
+      "family_history": "yes",
+      "FAVC": "no",
+      "FCVC": 3.0,
+      "NCP": 1.0,
+      "CAEC": "no",
+      "SMOKE": "no",
+      "CH2O": 3.0,
+      "SCC": "no",
+      "FAF": 4.0,
+      "TUE": 4.0,
+      "CALC": "no",
+      "MTRANS": "Walking"
+    },
+    "output": {
+      "success": true,
+      "cluster": 1,
+      "risk_level": "High Risk",
+      "distance": 1653.8835088208566,
+      "description": "Risiko Obesitas Tinggi",
+      "color": "danger",
+      "recommendations": [
+        "Segera konsultasi dengan dokter atau ahli gizi",
+        "Mulai program diet terstruktur",
+        "Tingkatkan aktivitas fisik secara bertahap",
+        "Kurangi konsumsi makanan berlemak dan gula",
+        "Monitor berat badan dan kesehatan secara berkala"
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-06-17T17:35:42.460903",
+    "input": {
+      "Name": "bryan",
+      "Gender": "Male",
+      "Age": 21.0,
+      "Height": 175.0,
+      "Weight": 76.0,
+      "family_history": "yes",
+      "FAVC": "no",
+      "FCVC": 2.0,
+      "NCP": 3.0,
+      "CAEC": "Sometimes",
+      "SMOKE": "no",
+      "CH2O": 2.0,
+      "SCC": "no",
+      "FAF": 3.0,
+      "TUE": 4.0,
+      "CALC": "Sometimes",
+      "MTRANS": "Bike"
+    },
+    "output": {
+      "success": true,
+      "cluster": 1,
+      "risk_level": "High Risk",
+      "distance": 1857.558167366997,
+      "description": "Risiko Obesitas Tinggi",
+      "color": "danger",
+      "recommendations": [
+        "Segera konsultasi dengan dokter atau ahli gizi",
+        "Mulai program diet terstruktur",
+        "Tingkatkan aktivitas fisik secara bertahap",
+        "Kurangi konsumsi makanan berlemak dan gula",
+        "Monitor berat badan dan kesehatan secara berkala"
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-06-20T11:37:35.608713",
+    "input": {
+      "Name": "grace",
+      "Gender": "Female",
+      "Age": 22.0,
+      "Height": 165.0,
+      "Weight": 54.0,
+      "family_history": "no",
+      "FAVC": "no",
+      "FCVC": 2.0,
+      "NCP": 3.0,
+      "CAEC": "Always",
+      "SMOKE": "no",
+      "CH2O": 2.0,
+      "SCC": "no",
+      "FAF": 3.0,
+      "TUE": 4.0,
+      "CALC": "no",
+      "MTRANS": "Automobile"
+    },
+    "output": {
+      "success": true,
+      "cluster": 1,
+      "risk_level": "High Risk",
+      "distance": 1750.3672969110357,
+      "description": "Risiko Obesitas Tinggi",
+      "color": "danger",
+      "recommendations": [
+        "Segera konsultasi dengan dokter atau ahli gizi",
+        "Mulai program diet terstruktur",
+        "Tingkatkan aktivitas fisik secara bertahap",
+        "Kurangi konsumsi makanan berlemak dan gula",
+        "Monitor berat badan dan kesehatan secara berkala"
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-06-21T13:51:53.695373",
+    "input": {
+      "Name": "bryan",
+      "Gender": "Male",
+      "Age": 21.0,
+      "Height": 170.0,
+      "Weight": 53.0,
+      "family_history": "no",
+      "FAVC": "no",
+      "FCVC": 3.0,
+      "NCP": 3.0,
+      "CAEC": "no",
+      "SMOKE": "no",
+      "CH2O": 3.0,
+      "SCC": "no",
+      "FAF": 3.0,
+      "TUE": 4.0,
+      "CALC": "no",
+      "MTRANS": "Walking"
+    },
+    "output": {
+      "success": true,
+      "cluster": 1,
+      "risk_level": "High Risk",
+      "distance": 1803.9624378532862,
+      "description": "Risiko Obesitas Tinggi",
+      "color": "danger",
+      "recommendations": [
+        "Segera konsultasi dengan dokter atau ahli gizi",
+        "Mulai program diet terstruktur",
+        "Tingkatkan aktivitas fisik secara bertahap",
+        "Kurangi konsumsi makanan berlemak dan gula",
+        "Monitor berat badan dan kesehatan secara berkala"
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-06-21T14:44:41.657940",
+    "input": {
+      "Name": "grace",
+      "Gender": "Female",
+      "Age": 21.0,
+      "Height": 180.0,
+      "Weight": 53.0,
+      "family_history": "no",
+      "FAVC": "yes",
+      "FCVC": 2.0,
+      "NCP": 3.0,
+      "CAEC": "no",
+      "SMOKE": "no",
+      "CH2O": 2.0,
+      "SCC": "yes",
+      "FAF": 3.0,
+      "TUE": 3.0,
+      "CALC": "no",
+      "MTRANS": "Public_Transportation"
+    },
+    "output": {
+      "success": true,
+      "cluster": 1,
+      "risk_level": "High Risk",
+      "distance": 1911.1614072406578,
+      "description": "Risiko Obesitas Tinggi",
+      "color": "danger",
+      "recommendations": [
+        "Segera konsultasi dengan dokter atau ahli gizi",
+        "Mulai program diet terstruktur",
+        "Tingkatkan aktivitas fisik secara bertahap",
+        "Kurangi konsumsi makanan berlemak dan gula",
+        "Monitor berat badan dan kesehatan secara berkala"
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-06-21T14:45:29.967088",
+    "input": {
+      "Name": "bryan",
+      "Gender": "Male",
+      "Age": 23.0,
+      "Height": 175.0,
+      "Weight": 60.0,
+      "family_history": "no",
+      "FAVC": "no",
+      "FCVC": 3.0,
+      "NCP": 3.0,
+      "CAEC": "no",
+      "SMOKE": "no",
+      "CH2O": 3.0,
+      "SCC": "no",
+      "FAF": 4.0,
+      "TUE": 4.0,
+      "CALC": "no",
+      "MTRANS": "Walking"
+    },
+    "output": {
+      "success": true,
+      "cluster": 1,
+      "risk_level": "High Risk",
+      "distance": 1857.564041048131,
+      "description": "Risiko Obesitas Tinggi",
+      "color": "danger",
+      "recommendations": [
+        "Segera konsultasi dengan dokter atau ahli gizi",
+        "Mulai program diet terstruktur",
+        "Tingkatkan aktivitas fisik secara bertahap",
+        "Kurangi konsumsi makanan berlemak dan gula",
+        "Monitor berat badan dan kesehatan secara berkala"
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-06-21T15:19:16.855257",
+    "input": {
+      "Name": "grace",
+      "Gender": "Female",
+      "Age": 21.0,
+      "Height": 1.8,
+      "Weight": 54.0,
+      "family_history": "no",
+      "FAVC": "no",
+      "FCVC": 3.0,
+      "NCP": 3.0,
+      "CAEC": "no",
+      "SMOKE": "no",
+      "CH2O": 3.0,
+      "SCC": "no",
+      "FAF": 3.0,
+      "TUE": 4.0,
+      "CALC": "no",
+      "MTRANS": "Bike",
+      "BMI": 16.666666666666664
+    },
+    "output": {
+      "success": true,
+      "cluster": 2,
+      "risk_level": "High Risk",
+      "distance": 4.919897844097942,
+      "description": "Risiko Obesitas Tinggi",
+      "color": "danger",
+      "recommendations": [
+        "Segera konsultasi dengan dokter atau ahli gizi",
+        "Mulai program diet terstruktur",
+        "Tingkatkan aktivitas fisik secara bertahap",
+        "Kurangi konsumsi makanan berlemak dan gula",
+        "Monitor berat badan dan kesehatan secara berkala"
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-06-21T15:20:28.612806",
+    "input": {
+      "Name": "bryan",
+      "Gender": "Male",
+      "Age": 20.0,
+      "Height": 1.7,
+      "Weight": 83.0,
+      "family_history": "no",
+      "FAVC": "yes",
+      "FCVC": 3.0,
+      "NCP": 3.0,
+      "CAEC": "no",
+      "SMOKE": "no",
+      "CH2O": 3.0,
+      "SCC": "no",
+      "FAF": 4.0,
+      "TUE": 4.0,
+      "CALC": "no",
+      "MTRANS": "Bike",
+      "BMI": 28.719723183391007
+    },
+    "output": {
+      "success": true,
+      "cluster": 2,
+      "risk_level": "High Risk",
+      "distance": 4.808458528812948,
+      "description": "Risiko Obesitas Tinggi",
+      "color": "danger",
+      "recommendations": [
+        "Segera konsultasi dengan dokter atau ahli gizi",
+        "Mulai program diet terstruktur",
+        "Tingkatkan aktivitas fisik secara bertahap",
+        "Kurangi konsumsi makanan berlemak dan gula",
+        "Monitor berat badan dan kesehatan secara berkala"
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-06-21T15:21:23.159916",
+    "input": {
+      "Name": "lefr",
+      "Gender": "Male",
+      "Age": 21.0,
+      "Height": 1.8,
+      "Weight": 40.0,
+      "family_history": "no",
+      "FAVC": "no",
+      "FCVC": 3.0,
+      "NCP": 1.0,
+      "CAEC": "no",
+      "SMOKE": "no",
+      "CH2O": 3.0,
+      "SCC": "no",
+      "FAF": 4.0,
+      "TUE": 4.0,
+      "CALC": "no",
+      "MTRANS": "Bike",
+      "BMI": 12.345679012345679
+    },
+    "output": {
+      "success": true,
+      "cluster": 1,
+      "risk_level": "Low Risk",
+      "distance": 5.207678977202515,
+      "description": "Risiko Obesitas Rendah",
+      "color": "success",
+      "recommendations": [
+        "Pertahankan gaya hidup sehat Anda saat ini",
+        "Lanjutkan aktivitas fisik teratur",
+        "Jaga konsumsi nutrisi seimbang",
+        "Terus pantau berat badan secara berkala"
+      ]
+    }
+  }
+]

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Model K-Means - Obesity Risk</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            color: #1f2937;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 30px;
+        }
+        .card {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            background: rgba(255,255,255,0.95);
+        }
+        .hero {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+        .hero p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+        .metric-name {
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #4f46e5;
+        }
+        .metric-value {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+        .badge-status {
+            font-size: 0.9rem;
+            padding: 0.7rem 1rem;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <h1>Analisis Model K-Means</h1>
+            <p>Ringkasan metrik kualitas clustering dan informasi model.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card p-4">
+                    <div class="metric-name">Silhouette Score</div>
+                    <div class="metric-value">{{ model_analysis.silhouette }}</div>
+                    <p class="mt-3">Mengukur konsistensi cluster dan pemisahan antar cluster. Nilai lebih tinggi berarti cluster lebih jelas.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card p-4">
+                    <div class="metric-name">Davies-Bouldin</div>
+                    <div class="metric-value">{{ model_analysis.davies_bouldin }}</div>
+                    <p class="mt-3">Indeks cluster yang lebih kecil menunjukkan hasil clustering yang lebih baik.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card p-4">
+                    <div class="metric-name">Calinski-Harabasz</div>
+                    <div class="metric-value">{{ model_analysis.calinski_harabasz }}</div>
+                    <p class="mt-3">Rasio variasi antar cluster terhadap variasi dalam cluster. Nilai lebih besar lebih baik.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-4">
+            <div class="col-lg-6">
+                <div class="card p-4">
+                    <div class="metric-name">Quality Score</div>
+                    <div class="metric-value">{{ model_analysis.quality_score }}</div>
+                    <span class="badge badge-status bg-success text-white">{{ model_analysis.quality_status }}</span>
+                    <p class="mt-3">Skor gabungan untuk membantu menilai kualitas clustering secara umum.</p>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card p-4">
+                    <div class="metric-name">Detail Model</div>
+                    <ul class="list-unstyled mb-0">
+                        <li><strong>Jumlah Cluster:</strong> {{ model_analysis.n_clusters }}</li>
+                        <li><strong>Jumlah Sampel:</strong> {{ model_analysis.n_samples }}</li>
+                        <li><strong>Jumlah Fitur:</strong> {{ model_analysis.n_features }}</li>
+                        <li><strong>Inertia:</strong> {{ model_analysis.inertia }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="card p-4 mt-4">
+            <h2 class="h5">Catatan</h2>
+            <p>Halaman ini berisi metrik clustering, bukan akurasi klasifikasi. Interpretasi utama menggunakan Silhouette, Davies-Bouldin, dan Calinski-Harabasz.</p>
+            <p>Jika ingin memperluas aplikasi, pertimbangkan menyimpan riwayat prediksi dalam database seperti SQLite untuk keandalan data yang lebih baik.</p>
+        </div>
+    </div>
+</body>
+</html>
